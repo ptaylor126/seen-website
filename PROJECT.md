@@ -30,6 +30,14 @@ assets/       wordwitheyes.svg (real wordmark, inlined into index.html — the c
               device-framed with transparent rounded corners), friend avatars
               (paul/bobby/bigron.png), show posters (poster-*.png, 315x473),
               google-g.png, tmdb-logo.svg.
+verified/     where the app's "confirm your email" link lands (2026-12-04; the
+              app's emailRedirectTo, and listed in Supabase Auth's Redirect
+              URLs). On a phone it passes Supabase's parameters straight on to
+              seen://auth/callback, with an "Open Seen" button as the fallback;
+              on a computer it says "Email confirmed. Open Seen on your phone
+              and sign in."; with ?error= it says the link has expired. Not
+              indexed, no analytics (the address carries a sign-in code), and
+              not in the app-link files, so it always opens in the browser.
 CNAME         seenrecs.com (GitHub Pages custom domain)
 robots.txt    allow all, points at sitemap.xml
 sitemap.xml   the home page plus /privacy, /terms, /support and /delete-account

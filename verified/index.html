@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0B0D26" />
+  <title>Seen · Email confirmed</title>
+  <!-- Not indexed, and the address (it carries a sign-in code) is never
+       sent on as a referrer. -->
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Manrope:wght@300..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+
+  <style>
+    /* Same composition as /i/: one centred column on the shared tokens. */
+    .ver-page {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px 40px;
+      text-align: center;
+    }
+    .ver-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+    .ver-title {
+      margin-top: 26px;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      max-width: 18ch;
+    }
+    .ver-text {
+      margin-top: 14px;
+      max-width: 34ch;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .ver-cta { margin-top: 32px; }
+    .ver-footer {
+      margin-top: 44px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .ver-footer a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <!--
+    Where Seen's "confirm your email" link lands (the app's emailRedirectTo).
+    Supabase has already confirmed the address by the time it sends the
+    browser here, with ?code=... on success or ?error=... when the link has
+    expired or been used.
+
+    On a phone: the same parameters are passed straight on to
+    seen://auth/callback, so the app finishes the sign-in as it always has;
+    "Open Seen" does the same if the browser doesn't hand over by itself.
+    On a computer: there is no app to open, so the page says what to do.
+    Without JavaScript the computer's message shows, which is right for
+    everyone: the email is confirmed either way.
+
+    The site's analytics script is left off this page on purpose: the
+    address carries the sign-in code.
+  -->
+  <main class="ver-page">
+    <img class="ver-icon" src="../assets/icon.png" alt="Seen" width="88" height="88" />
+
+    <!-- Confirmed, on a computer (and the no-JavaScript default). -->
+    <section id="state-computer">
+      <h1 class="ver-title">Email confirmed</h1>
+      <p class="ver-text">Open Seen on your phone and sign in.</p>
+    </section>
+
+    <!-- Confirmed, on a phone. -->
+    <section id="state-phone" hidden>
+      <h1 class="ver-title">Email confirmed</h1>
+      <p class="ver-text">Opening Seen&hellip;</p>
+      <div class="ver-cta">
+        <a class="btn btn--primary" id="open-app" href="seen://auth/callback">Open Seen</a>
+      </div>
+    </section>
+
+    <!-- The link has expired or was already used. -->
+    <section id="state-expired" hidden>
+      <h1 class="ver-title">This link has expired</h1>
+      <p class="ver-text">
+        Open Seen on your phone and sign in. If your email still needs
+        confirming, Seen will send you a new link.
+      </p>
+      <div class="ver-cta" id="expired-cta" hidden>
+        <a class="btn btn--primary" id="open-app-expired" href="seen://auth/callback">Open Seen</a>
+      </div>
+    </section>
+
+    <p class="ver-footer">
+      <a href="../">Seen</a> · what to watch, from friends you trust
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      // An iPad asks for the desktop site, so it says "Macintosh": tell it
+      // apart by touch.
+      var isPhone =
+        /android|iphone|ipad|ipod/i.test(ua) ||
+        (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+
+      // Everything Supabase sent, unchanged: the app reads the code or the
+      // error from either position.
+      var params = location.search + location.hash;
+      var failed = /[?&#]error(_code|_description)?=/.test(params);
+      var target = "seen://auth/callback" + params;
+
+      function show(id) {
+        ["state-computer", "state-phone", "state-expired"].forEach(function (s) {
+          document.getElementById(s).hidden = s !== id;
+        });
+      }
+
+      document.getElementById("open-app").href = target;
+      document.getElementById("open-app-expired").href = target;
+
+      // The code stays out of the address bar and the browser's history.
+      try {
+        history.replaceState(null, "", location.pathname);
+      } catch (e) {}
+
+      if (failed) {
+        // On a phone the app shows its own "link expired" message and
+        // offers a new link, so it gets the button too.
+        document.getElementById("expired-cta").hidden = !isPhone;
+        show("state-expired");
+      } else if (isPhone && params) {
+        show("state-phone");
+      } else {
+        // A computer, or the page opened with nothing to pass on.
+        show("state-computer");
+        return;
+      }
+
+      // Hand over to the app. If the browser won't do it without a tap,
+      // the button is there.
+      if (isPhone) location.href = target;
+    })();
+  </script>
+</body>
+</html>
