@@ -1,13 +1,5 @@
 /* Guide pages (plain question-and-answer pages). Loads after styles.css
    and reuses its tokens, buttons and footer. */
-.guide-top {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 28px 24px 0;
-}
-.guide-top a { display: inline-block; }
-.guide-top img { height: 34px; width: auto; display: block; }
-
 .guide {
   max-width: 720px;
   margin: 0 auto;
@@ -101,3 +93,7 @@
 @media (max-width: 600px) {
   .guide-cta .btn--store { width: 100%; }
 }
+
+/* The site footer is the page's own navy here, so a hairline marks
+   where it starts. */
+.site-footer { border-top: 1px solid var(--line); margin-top: 48px; }

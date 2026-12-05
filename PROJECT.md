@@ -9,27 +9,30 @@ the original spec.
 
 ## Stack and structure
 
-Plain static site — HTML, CSS, vanilla JS, no framework, no build step. Bricolage
-Grotesque (display) and Manrope (body) load from Google Fonts as variable faces,
-matching the app (self-hosting is a noted later optimisation).
+Plain static site — HTML, CSS, vanilla JS, no framework, no build step. The home
+page and the shared header and footer use Manrope, served from the site
+(`assets/manrope.woff2`, variable 200 to 800). The guide pages, `/r/`, `/i/` and
+`/verified/` still load Bricolage Grotesque and Manrope from Google Fonts.
 
 ```
-index.html    single page: intro overlay shell, hero, screenshots, why, footer.
-              All SEO/OG/JSON-LD tags in <head>, plus a tiny pre-paint inline
-              script that decides whether the intro plays.
-styles.css    V2 navy design tokens at the top (:root), then per-section styles.
-main.js       lockup animation helpers, hover eye-follow, first-visit intro +
-              FLIP handoff, scroll reveals.
-tonight-demo.js  the "Watch together" section's playable Tonight deck (below).
-assets/       wordwitheyes.svg (real wordmark, inlined into index.html — the copy
-              in the HTML is the live one, and it is the copy that carries the V2
-              fills; the .svg file itself is still the plum Figma export),
-              icon.png (copied from the app's navy assets/icon.png) + derived
-              favicon-32 / apple-touch-icon, og-image.png (1200x630 share image,
-              navy), app screenshots (screenshot-*.png, 2000x4112 navy V2,
-              device-framed with transparent rounded corners), friend avatars
-              (paul/bobby/bigron.png), show posters (poster-*.png, 315x473),
-              google-g.png, tmdb-logo.svg.
+index.html    the home page (v2, 2026-12-05): hero, strip, the five-step story
+              with its stage, extras, call to action. All SEO/OG/JSON-LD tags
+              in <head>.
+site.css      the header and footer, on every page that has them (home, guide
+              and legal pages), plus the Manrope @font-face. Self-contained.
+home.css      everything else on the home page.
+main.js       the wordmark's eyes (every page with the header) and the home
+              page's story: which step is on, and the swipe-and-match sequence.
+styles.css    the V2 navy tokens, buttons and base styles for the guide pages,
+              /r/, /i/ and /verified/. The home page does not load it.
+guides.css    the guide pages' layout, on top of styles.css.
+assets/       home page images (app-*.webp, rec-card-*, avatar-*, still-*,
+              poster-*, each WebP with a JPEG or PNG fallback), the official
+              store badges (badge-app-store.svg, badge-google-play.png),
+              manrope.woff2, icon.png + favicon-32 / apple-touch-icon,
+              og-image.png (1200x630), google-g.png (the /r/ and /i/ buttons),
+              tmdb-logo.svg, wordwitheyes.svg (the wordmark's source of record;
+              pages inline it so the irises can move).
 verified/     where the app's "confirm your email" link lands (2026-12-04; the
               app's emailRedirectTo, and listed in Supabase Auth's Redirect
               URLs). On a phone it passes Supabase's parameters straight on to
@@ -77,59 +80,41 @@ privacy.html, terms.html, support.html, delete-account.html
 
 **Email**: `hello@seenrecs.com` is domain-email forwarding (footer contact link).
 
-## The two non-obvious systems
+## The home page
 
-**1. Full-screen intro.** Plays once per visitor: an inline `<head>` script
-decides *before first paint* (no flash) and sets `.intro-pending` on `<html>`,
-which shows the overlay and locks scroll via CSS. `main.js` clones the hero
-lockup into the overlay, plays the sequence (fade in as one piece, three eye
-darts with friend rec cards, settle eyes-left), then FLIP-animates it onto the
-hero's measured position and removes the overlay — the hero underneath is
-already in the identical rest pose, so the swap is invisible.
+Built from the approved prototype (`docs/homepage-redesign-v2.html`, kept out of
+git: it embeds every image and would be published).
 
-- `localStorage["seen-intro-seen"]` marks it seen; set on completion **and** on
-  skip.
-- `?intro` on the URL always replays it (testing switch).
-- Skip button: desktop only (hidden ≤600px), keyboard focusable.
-- `prefers-reduced-motion`: no intro, no motion, page loads static.
-- **The in-page hero never animates on its own.** On any non-intro visit it
-  renders statically in the eyes-left rest pose (the SVG's natural state) with
-  only the ambient blink and the hover eye-follow (eyes glance toward a hovered
-  download button). The full eye sequence exists only inside the intro.
-
-**2. Waitlist form.** Collects emails into Supabase and nothing else — it does
-**not** send confirmation or notification emails, and nothing is automated. When
-Android ships: export the table from the Supabase dashboard and send one email
-manually.
+- **The story.** Five steps of text scroll past one stage. `main.js` picks the
+  step nearest the reading line (the middle of the screen; three quarters down
+  at 820px and under, where the stage is pinned across the top half), marks it
+  `.on` and writes its number to the stage's `data-s`. Every state of the stage
+  is CSS keyed on `data-s`; only step five (the swipe deck, the match and its
+  popcorn) is scripted, with the Web Animations API.
+- **Without JavaScript** the `no-js` class stays on `<html>`: every step reads
+  at full strength and the stage rests on step one. All text and both store
+  badges are plain HTML.
+- **Reduced motion**: no transitions, the eyes don't wander, and step five
+  shows the match straight away.
+- **The eyes** follow the pointer and, left alone for 2.5s, wander. Each page
+  inlines the wordmark once per place it appears, with its own gradient ids.
+- **Images** come from the App Store captures
+  (`seen-reels/out/appstore-1.4.0/raw/pm-v2/`: screens, the rec card and the
+  posters are crops of them), the app's demo avatars (`seen/src/demo/avatars`)
+  and the app icon. Sized for 2x, lazy-loaded below the hero. A current browser
+  downloads about 400 KB for the whole page.
+- **Store badges** are Apple's and Google's own files, unmodified (Google's PNG
+  has its transparent margin cropped). 56px tall, 48px on phones, with the
+  quarter-height clear space both ask for.
+- **On phones the story has bottom padding the height of the stage.** The stage
+  hangs below a zero-height sticky wrapper; without the padding it leaves on
+  top of the next section and hides its heading.
 
 ## Key decisions and why
 
-- **Why Seen tiles** (2026-10-14): the heading and two-line lead, then eight
-  feature tiles (two columns, one under 700px): recs from friends, rec by link,
-  episodes and new-episode alerts, hidden episode comments, Most anticipated,
-  Browse, your year, importing. Each visual is HTML/CSS in the app's pieces (chip,
-  poster, caption, counters), hidden from screen readers. The Most anticipated
-  poster is an unreleased title (Beyond the Spider-Verse, June 2027); swap it
-  once that's out.
-- **Tonight demo** (2026-10-14): "Watch together" / "Watch with Sam", between the
-  screenshots and Why Seen. The app's Watch together deck inside the screenshots'
-  own bezel (`assets/phone-frame.png`: screenshot-home.png with its screen, x 81 to
-  1919, y 67 to 4042, radius 235 of 2000 x 4112, cut out; 1000px wide, 256
-  colours) laid over the demo's screen, with the same glow: swipe (pointer
-  events, touch and mouse), the ✕ / ✓ buttons or the arrow keys on the focused
-  card. Six titles, fixed metadata in `tonight-demo.js`; Sam's yeses are Knives
-  Out and The Bear, so a yes to either shows "It's a match!" (the app's MatchCard,
-  with the Welcome photos of you and Sam, `assets/tonight-you.jpg` /
-  `tonight-sam.jpg`, and its popcorn burst) with the store buttons and Try again
-  (which shuffles). No match: "You passed on all six." or "None of your yeses
-  were Sam's." Card look, sizes,
-  thresholds and timings follow the app's `tonight-deck.tsx` and
-  `match-moment.tsx`; the meta line may wrap here (the card is smaller than a
-  phone's). Reduced motion: cards just change, no popcorn. No JS: the first card as a still
-  and a line saying how it works. Nothing stored or sent. Posters are TMDB's w500
-  (`assets/tonight-*.jpg`, recompressed), credited "Posters from TMDB" under the
-  demo as well as the footer's TMDB notice.
-- **V2 navy brand system** (2026-08-09), replacing the plum-on-cream V1. Tokens in
+- **V2 navy brand system** (2026-08-09), replacing the plum-on-cream V1; since
+  the v2 home page it is the look of the guide pages, `/r/`, `/i/` and
+  `/verified/` only. Tokens in
   `styles.css` (`--ground #0B0D26`, `--surface #151838`, `--accent #9D8DF0`,
   `--text #E6E6E6`) are lifted **verbatim** from the app's `paletteV2` in
   `seen/src/theme/theme.ts`. Don't tune them here in isolation — the whole point
@@ -139,11 +124,9 @@ manually.
   dark `--on-accent` ink, never white. `--pupil` exists for the same reason: the
   wordmark's letterforms carry the accent but its pupils must stay ground-dark,
   or the eyes go purple (the app hit this too — see `animated-logo.tsx`).
-- **White download buttons** (both, matched width). The V1 black pills read as
-  holes punched in the navy; white is also the ground the full-colour Google G is
-  drawn for, and it keeps lavender exclusive to the wordmark so the hero has one
-  focal point. Apple logo on the App Store button, Google G on the Google Play
-  one. Both are live store links (Play listing: com.paultaylor.seen).
+- **White download buttons** on the guide pages, `/r/` and `/i/` (the home page
+  uses the official badges). Both are live store links (Play listing:
+  com.paultaylor.seen).
 - **Hairlines, not shadows, do the separating.** On navy a dark drop-shadow is
   invisible, and the `--ground`→`--surface` step is deliberately subtle (1.11:1,
   matching the app). So the "Why" band takes `border-block`, posters and
@@ -162,18 +145,15 @@ manually.
 
 - GitHub Pages + browser caching: after a push, always **hard-refresh
   (Cmd+Shift+R)** before concluding something didn't deploy.
-- To see the first-load experience, use `https://seenrecs.com/?intro` — a plain
-  reload won't replay the intro once the flag is set.
 - The form only collects. Nobody gets an email until you send one.
-- The wordmark SVG is inlined in `index.html` (the irises must be animatable
-  DOM nodes); `assets/wordwitheyes.svg` is the source of record for the *shapes*.
-  If it's ever re-exported, re-inline it and keep the `.eye` / `.iris` /
-  `.word-part` classes and `data-center-dx/dy` attributes — **and re-apply the V2
-  fills**, because the exported file is still the original plum artwork. The app
-  keeps its identical copy plum too and re-colours in code, so the two stay in
-  step. Correct fills: letterforms + the two `e`-slot rects `var(--accent)`,
-  pupils `var(--pupil)`; the `#D9D9D9` sclerae and the gold iris gradient are
-  unchanged (the app deliberately kept both).
+- The wordmark SVG is inlined wherever it appears (the irises must be DOM nodes
+  to move); `assets/wordwitheyes.svg` is the source of record for the *shapes*.
+  If it's ever re-exported, re-inline it and keep `class="iris"` on the two
+  iris groups, `fill="currentColor"` on the letterforms and the two `e`-slot
+  rects (the link sets the colour: ink in the header, lavender in the footer),
+  `#0B0D26` pupils, and a different gradient id for each copy on a page. The
+  `#D9D9D9` sclerae and the gold iris gradient are unchanged. `/verified/`
+  inlines its own copy with the navy tokens.
 
 ## Open loose ends
 

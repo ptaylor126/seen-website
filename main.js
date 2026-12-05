@@ -1,320 +1,246 @@
-"use strict";
-
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /* ============================================================
-   Lockup animation helpers
-   Shared by the in-place hero animation and the first-visit
-   full-screen intro, so both play the identical sequence: the
-   complete lockup appears as one piece, holds briefly, then the
-   eyes dart left / right / left (0.15s move + ~0.8s hold each)
-   with a friend label synced to every glance, and settle looking
-   left (the app icon's pose, which is the SVG's natural state).
+   Seen website. Two parts, no dependencies:
 
-   The default DOM state is the resting, assembled lockup with
-   labels hidden, so with reduced motion (or no JS) nothing here
-   runs and the page is simply complete.
+   1. The wordmark's eyes (every page with the site header).
+   2. The home page's story: which of the five steps is on, and the
+      swipe-and-match sequence that plays on the fifth.
+
+   Everything here is decoration on top of a page that is complete
+   without it: with JavaScript off, all the text and both store
+   buttons are still there and the stage rests on step one.
    ============================================================ */
-const EASE_POP = "cubic-bezier(0.2, 0.8, 0.3, 1)";
-const EASE_DART = "cubic-bezier(0.3, 0.1, 0.3, 1)";
-const GAZE_X = 18; // iris travel in SVG units
+(function () {
+  "use strict";
 
-// The whole lockup — letterforms and eyes together — appears as one
-// piece. The eyes hold centred through this (the gaze track fills
-// backwards), then dart after a brief rest.
-function appearAsOne(el) {
-  el.animate(
-    [
-      { opacity: 0, transform: "scale(0.98)" },
-      { opacity: 1, transform: "scale(1)" },
-    ],
-    { duration: 500, easing: EASE_POP, fill: "backwards" }
-  );
-}
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Gaze track: left, right, left, then settle into the rest pose.
-// Starts at t=1400ms, runs 2850ms; the offsets encode move/hold
-// boundaries. data-center-dx/dy is each iris's offset to the sclera
-// centre; darts are ±GAZE_X from centre, and the final keyframe
-// returns to translate(0) = the left-looking rest pose.
-function runGaze(container) {
-  container.querySelectorAll(".iris").forEach((iris) => {
-    const dx = parseFloat(iris.dataset.centerDx) || 0;
-    const dy = parseFloat(iris.dataset.centerDy) || 0;
-    const centre = `translate(${dx}px, ${dy}px)`;
-    const left = `translate(${dx - GAZE_X}px, ${dy}px)`;
-    const right = `translate(${dx + GAZE_X}px, ${dy}px)`;
-    const rest = "translate(0px, 0px)";
-    iris.animate(
-      [
-        { transform: centre, offset: 0, easing: EASE_DART },
-        { transform: left, offset: 0.053 },
-        { transform: left, offset: 0.333, easing: EASE_DART },
-        { transform: right, offset: 0.386 },
-        { transform: right, offset: 0.667, easing: EASE_DART },
-        { transform: left, offset: 0.719 },
-        { transform: left, offset: 0.947, easing: EASE_DART },
-        { transform: rest, offset: 1 },
-      ],
-      { duration: 2850, delay: 1400, fill: "backwards" }
+  /* ---------- 1. Eyes ----------
+     The irises follow the pointer across the screen. Left alone for
+     2.5s they wander: right, left, middle, every 1.4s. Distances are
+     in the wordmark's own units (it is 906 wide). */
+  var irises = [].slice.call(document.querySelectorAll(".iris"));
+  var glances = [44, -10, 21];
+  var glance = 0;
+  var idle;
+
+  function look(x) {
+    irises.forEach(function (iris) {
+      iris.style.transform = "translateX(" + x + "px)";
+    });
+  }
+  function wander() {
+    look(glances[glance++ % glances.length]);
+    idle = setTimeout(wander, 1400);
+  }
+  if (irises.length) {
+    window.addEventListener(
+      "pointermove",
+      function (e) {
+        look(-10 + (e.clientX / window.innerWidth) * 54);
+        clearTimeout(idle);
+        if (!reduceMotion) idle = setTimeout(wander, 2500);
+      },
+      { passive: true }
     );
-  });
-}
+    if (!reduceMotion) wander();
+  }
 
-function flashLabel(el, side, showAt, hideAt) {
-  if (!el) return;
-  const from = side === "left" ? "translateX(10px)" : "translateX(-10px)";
-  el.animate(
-    [
-      { opacity: 0, transform: `${from} scale(0.94)` },
-      { opacity: 1, transform: "translateX(0) scale(1)" },
-    ],
-    { duration: 200, delay: showAt, easing: EASE_POP, fill: "forwards" }
-  );
-  el.animate(
-    [
-      { opacity: 1, transform: "translateX(0) scale(1)" },
-      { opacity: 0, transform: `${from} scale(0.96)` },
-    ],
-    { duration: 180, delay: hideAt, easing: "ease-in", fill: "forwards" }
-  );
-}
+  /* ---------- 2. Story ---------- */
+  var stage = document.querySelector(".stage");
+  if (!stage) return;
 
-// Labels flash in on the side the eyes are looking, synced to each
-// glance window: left 1400–2350, right 2350–3300, left 3300–4100.
-function runLabelFlashes(container) {
-  flashLabel(container.querySelector(".gaze-label--left:not(.gaze-label--low)"), "left", 1450, 2280);
-  flashLabel(container.querySelector(".gaze-label--right"), "right", 2500, 3230);
-  flashLabel(container.querySelector(".gaze-label--low"), "left", 3450, 4030);
-}
+  var steps = [].slice.call(document.querySelectorAll(".step"));
+  var narrow = window.matchMedia("(max-width: 820px)");
+  var deck = stage.querySelector(".deck");
+  var match = stage.querySelector(".mm");
+  var cards = [].slice.call(deck.querySelectorAll(".sw"));
+  var kernels = match.querySelector(".kern");
+  var timers = [];
+  var animations = [];
+  var canAnimate = typeof deck.animate === "function";
 
-// Ambient life: a slow blink every several seconds after rest.
-function startBlink(container) {
-  const eyes = container.querySelectorAll(".eye");
-  window.setTimeout(() => {
-    window.setInterval(() => {
-      eyes.forEach((eye) => {
-        eye.animate(
-          [
-            { transform: "scaleY(1)" },
-            { transform: "scaleY(0.08)", offset: 0.5 },
-            { transform: "scaleY(1)" },
-          ],
-          { duration: 240, easing: "ease-in-out" }
-        );
+  // The step whose middle is nearest the reading line wins: the middle
+  // of the screen, or three quarters down on a phone, where the stage
+  // is pinned across the top half. CSS does the rest from data-s.
+  function pick() {
+    var line = window.innerHeight * (narrow.matches ? 0.75 : 0.5);
+    var best = 0;
+    var bestDistance = Infinity;
+    steps.forEach(function (step, i) {
+      var r = step.getBoundingClientRect();
+      var middle = r.top + Math.min(r.height, window.innerHeight) / 2;
+      var distance = Math.abs(middle - line);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i;
+      }
+    });
+    if (stage.dataset.s === String(best)) return;
+    stage.dataset.s = best;
+    steps.forEach(function (step, i) {
+      step.classList.toggle("on", i === best);
+    });
+    if (best === steps.length - 1) play();
+    else stop();
+  }
+
+  /* ----- Swipe and match -----
+     Four cards: no, yes, no, yes. Each leans (420ms) and shows its
+     stamp, holds, then flies off (450ms) as the next comes forward;
+     1450ms a card. The last yes is the match. */
+  function at(ms, fn) {
+    timers.push(setTimeout(fn, ms));
+  }
+  function animate(el, keyframes, options) {
+    var a = el.animate(keyframes, Object.assign({ fill: "forwards" }, options));
+    animations.push(a);
+    return a;
+  }
+  function stop() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    animations.forEach(function (a) {
+      a.cancel();
+    });
+    animations = [];
+    kernels.innerHTML = "";
+    match.style.opacity = 0;
+    cards.forEach(function (card) {
+      card.style.opacity = 0;
+      card.querySelector(".stamp").style.opacity = 0;
+    });
+  }
+  var BEHIND = "translateY(10px) scale(.95)";
+  function behind(i) {
+    var card = cards[i];
+    if (!card) return;
+    card.style.zIndex = 10 - i;
+    animate(card, [{ opacity: 0, transform: BEHIND }, { opacity: 0.6, transform: BEHIND }], { duration: 250 });
+  }
+  function front(i) {
+    var card = cards[i];
+    if (!card) return;
+    card.style.zIndex = 10 - i;
+    animate(card, [{ opacity: 0.6, transform: BEHIND }, { opacity: 1, transform: "none" }], {
+      duration: 250,
+      easing: "ease-out",
+    });
+  }
+  function play() {
+    stop();
+    // Reduced motion (or no Web Animations): straight to the match.
+    if (reduceMotion || !canAnimate) {
+      match.style.opacity = 1;
+      return;
+    }
+    cards[0].style.zIndex = 10;
+    animate(cards[0], [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    behind(1);
+    var t = 600;
+    cards.forEach(function (card, i) {
+      var dir = card.dataset.d === "yes" ? 1 : -1;
+      var stamp = card.querySelector(".stamp");
+      var leaning = "translateX(" + 60 * dir + "px) rotate(" + 5 * dir + "deg)";
+      var gone = "translateX(" + 560 * dir + "px) rotate(" + 24 * dir + "deg)";
+      at(t, function () {
+        animate(card, [{ transform: "none", opacity: 1 }, { transform: leaning, opacity: 1 }], {
+          duration: 420,
+          easing: "ease-out",
+        });
+        animate(stamp, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 80 });
       });
-    }, 6000);
-  }, 4600);
-}
-
-/* ============================================================
-   Hover eye-follow
-   After the intro/darts have finished, hovering a top button
-   makes the irises glance down toward it (App Store sits
-   lower-left, Android lower-right), returning to the resting
-   eyes-left pose on leave. Base-style transforms + the CSS
-   .iris transition, so it composes cleanly with the WAAPI
-   blink and never runs alongside the dart sequence.
-
-   Targets are centre-relative (via data-center-dx/dy) and stay
-   well inside the eye whites: the iris centre may travel within
-   roughly an ellipse of 32.7 x 17.6 units around the sclera
-   centre before the iris edge touches the white's edge, and
-   (±14, +10) uses about half of that in each axis.
-   ============================================================ */
-function enableEyeFollow(container) {
-  if (!window.matchMedia("(hover: hover)").matches) return;
-
-  const irises = container.querySelectorAll(".iris");
-  const buttons = document.querySelectorAll(".cta-row .btn--store");
-  if (!irises.length || buttons.length < 2) return;
-
-  const FOLLOW_X = 14;
-  const FOLLOW_Y = 10;
-
-  function look(x, y) {
-    irises.forEach((iris) => {
-      const dx = parseFloat(iris.dataset.centerDx) || 0;
-      const dy = parseFloat(iris.dataset.centerDy) || 0;
-      iris.style.transform = `translate(${dx + x}px, ${dy + y}px)`;
+      at(t + 900, function () {
+        animate(card, [{ transform: leaning, opacity: 1 }, { transform: gone, opacity: 0 }], {
+          duration: 450,
+          easing: "ease-in",
+        });
+        front(i + 1);
+        behind(i + 2);
+      });
+      t += 1450;
     });
+    at(t - 100, showMatch);
   }
-
-  function rest() {
-    irises.forEach((iris) => {
-      iris.style.transform = "";
+  function showMatch() {
+    var out = "cubic-bezier(.33,1,.68,1)";
+    match.style.opacity = 1;
+    animate(match.querySelector(".mpw"), [{ transform: "scale(.7)" }, { transform: "scale(1)" }], {
+      duration: 300,
+      easing: out,
     });
-  }
-
-  const aims = [
-    { x: -FOLLOW_X, y: FOLLOW_Y }, // App Store button, lower-left
-    { x: FOLLOW_X, y: FOLLOW_Y }, // Android button, lower-right
-  ];
-  buttons.forEach((btn, i) => {
-    const aim = aims[i];
-    btn.addEventListener("mouseenter", () => look(aim.x, aim.y));
-    btn.addEventListener("mouseleave", rest);
-  });
-}
-
-/* ============================================================
-   First-visit intro / hero animation
-   The head script decides pre-paint whether the intro plays
-   (first visit or ?intro, never with reduced motion) and flags
-   it with .intro-pending on <html>.
-
-   - Intro visits: the lockup plays its sequence full screen in
-     the overlay, then FLIPs onto the hero's measured position;
-     the hero stays in its static rest pose underneath so the
-     swap is invisible, and it never re-darts.
-   - All other visits: the hero renders static in the resting
-     eyes-left pose — no appear, no darts, no labels. Just the
-     ambient blink and the hover eye-follow.
-   ============================================================ */
-const INTRO_FLAG = "seen-intro-seen";
-const playIntro = document.documentElement.classList.contains("intro-pending");
-
-function markIntroSeen() {
-  try {
-    localStorage.setItem(INTRO_FLAG, "1");
-  } catch (e) {}
-}
-
-(function heroOrIntro() {
-  if (prefersReducedMotion) return;
-
-  const heroLockup = document.querySelector(".hero .lockup");
-  const heroSvg = heroLockup && heroLockup.querySelector(".lockup-svg");
-  if (!heroSvg) return;
-
-  if (!playIntro) {
-    // Repeat visits (and any no-intro fallback): the full eye sequence
-    // (appear, darts, rec labels) only ever plays inside the first-visit
-    // intro, so the hero renders immediately in its resting eyes-left
-    // pose. Only the ambient blink and the hover eye-follow run, and the
-    // follow can arm at once since no darts will touch the irises.
-    startBlink(heroLockup);
-    enableEyeFollow(heroLockup);
-    return;
-  }
-
-  const overlay = document.getElementById("intro");
-  const stage = document.getElementById("intro-stage");
-  const skipBtn = document.getElementById("intro-skip");
-  if (!overlay || !stage || !skipBtn) return;
-
-  // Clone the hero lockup into the overlay so the intro shows the
-  // exact same artwork. Strip cloned ids (the originals keep them;
-  // fill url(#…) references still resolve to the hero's gradients).
-  const svgClone = heroSvg.cloneNode(true);
-  svgClone.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
-  svgClone.removeAttribute("id");
-  stage.appendChild(svgClone);
-  heroLockup.querySelectorAll(".gaze-label").forEach((label) => {
-    const clone = label.cloneNode(true);
-    clone.removeAttribute("id");
-    stage.appendChild(clone);
-  });
-
-  // The FLIP below measures the hero's viewport position, so make
-  // sure we are at the top of the page while the overlay is up.
-  window.scrollTo(0, 0);
-
-  let done = false;
-
-  appearAsOne(svgClone);
-  runGaze(stage);
-  runLabelFlashes(stage);
-  const handoffTimer = window.setTimeout(handoff, 4500);
-
-  function finish() {
-    if (done) return;
-    done = true;
-    window.clearTimeout(handoffTimer);
-    markIntroSeen();
-    overlay.remove();
-    document.documentElement.classList.remove("intro-pending");
-    startBlink(heroLockup);
-    // The hero never darted on an intro visit, so the irises are free.
-    enableEyeFollow(heroLockup);
-  }
-
-  // FLIP handoff: measure where the hero lockup really is, animate the
-  // intro lockup to land exactly on it while the backdrop fades to
-  // reveal the site, then swap. The hero underneath is already resting
-  // eyes-left (its no-intro animation never ran), so removing the
-  // overlay is invisible.
-  function handoff() {
-    if (done) return;
-    const from = svgClone.getBoundingClientRect();
-    const to = heroSvg.getBoundingClientRect();
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-    const scale = to.width / from.width;
-
-    const move = stage.animate(
-      [
-        { transform: "translate(0px, 0px) scale(1)" },
-        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-      ],
-      { duration: 700, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+    animate(
+      match.querySelector(".f-left"),
+      [{ transform: "translateX(-140px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 320, delay: 100, easing: out }
     );
-    overlay
-      .querySelector(".intro-bg")
-      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "ease-out", fill: "forwards" });
-    skipBtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
-
-    // finish() is idempotent: the finished promise is the precise signal,
-    // and the timer is a safety net in case it never resolves (e.g. the
-    // animation is cancelled by devtools or a throttled tab).
-    move.finished.then(finish).catch(finish);
-    window.setTimeout(finish, 720);
+    animate(
+      match.querySelector(".f-right"),
+      [{ transform: "translateX(140px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 320, delay: 100, easing: out }
+    );
+    animate(
+      match.querySelector(".mt"),
+      [
+        { transform: "scale(.5)", opacity: 0, offset: 0 },
+        { transform: "scale(.5)", opacity: 1, offset: 0.25 },
+        { transform: "scale(1.12)", opacity: 1, offset: 0.69 },
+        { transform: "scale(1)", opacity: 1 },
+      ],
+      { duration: 500 }
+    );
+    at(420, popcorn);
   }
-
-  skipBtn.addEventListener("click", finish);
-})();
-
-/* ============================================================
-   Scroll-in reveals
-   One identical, subtle motion everywhere: 12px rise + fade,
-   triggered once as the element enters the viewport, then it
-   stays. The .reveal class is only ever added here, so with
-   reduced motion (or no JS) everything simply sits in its final
-   position — no observer, no motion.
-   ============================================================ */
-(function scrollReveals() {
-  if (prefersReducedMotion || !("IntersectionObserver" in window)) return;
-
-  const targets = [];
-
-  // Why Seen: heading then the lead, staggered so they read in order.
-  document
-    .querySelectorAll(".section--why h2, .section--why .why-copy")
-    .forEach((el, i) => {
-      el.style.setProperty("--reveal-delay", `${i * 120}ms`);
-      targets.push(el);
-    });
-
-  // Each screenshot rises in as it is reached.
-  document.querySelectorAll(".shot").forEach((el) => targets.push(el));
-
-  // Each feature tile rises in as it is reached.
-  document.querySelectorAll(".why-tile").forEach((el) => targets.push(el));
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
+  // Fourteen kernels thrown up from between the two faces, alternating
+  // sides, falling under gravity and fading over their last 0.2s.
+  function popcorn() {
+    var COUNT = 14;
+    var SPREAD = 0.45; // seconds over which they launch
+    var FLIGHT = 0.75; // seconds each one lasts
+    var GRAVITY = 1100;
+    var start = performance.now();
+    var pieces = [];
+    for (var i = 0; i < COUNT; i++) {
+      var side = i % 2 ? -1 : 1;
+      var size = 14 + Math.round(Math.random() * 6);
+      var lobe = size * 0.62;
+      var el = document.createElement("div");
+      el.className = "kp";
+      el.style.width = el.style.height = size + "px";
+      el.style.opacity = 0;
+      el.innerHTML =
+        '<b style="width:' + lobe + "px;height:" + lobe + "px;left:0;top:" + size * 0.25 + 'px"></b>' +
+        '<b style="width:' + lobe + "px;height:" + lobe + "px;right:0;top:" + size * 0.25 + 'px"></b>' +
+        '<b style="width:' + lobe + "px;height:" + lobe + "px;left:" + size * 0.19 + 'px;top:0"></b>' +
+        '<i style="width:' + size * 0.34 + "px;height:" + size * 0.34 + "px;left:" + size * 0.33 + 'px;bottom:0"></i>';
+      kernels.appendChild(el);
+      pieces.push({
+        el: el,
+        delay: (i / COUNT) * SPREAD + Math.random() * 0.03,
+        vx: side * (30 + Math.random() * 120),
+        vy: -(380 + Math.random() * 100),
+        spin: (Math.random() - 0.5) * 540,
+      });
+    }
+    (function frame(now) {
+      var elapsed = (now - start) / 1000;
+      pieces.forEach(function (p) {
+        var s = elapsed - p.delay;
+        if (s <= 0 || s >= FLIGHT) {
+          p.el.style.opacity = 0;
+          return;
         }
+        var left = FLIGHT - s;
+        p.el.style.opacity = left < 0.2 ? left / 0.2 : 1;
+        p.el.style.transform =
+          "translate(" + p.vx * s + "px," + (p.vy * s + 0.5 * GRAVITY * s * s) + "px) " +
+          "scale(" + (0.3 + 0.7 * Math.min(1, s / 0.08)) + ") rotate(" + p.spin * s + "deg)";
       });
-    },
-    { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
-  );
+      if (elapsed < SPREAD + FLIGHT + 0.1) requestAnimationFrame(frame);
+    })(start);
+  }
 
-  targets.forEach((el) => {
-    el.classList.add("reveal");
-    observer.observe(el);
-  });
+  stop();
+  window.addEventListener("scroll", pick, { passive: true });
+  window.addEventListener("resize", pick);
+  pick();
 })();

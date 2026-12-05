@@ -1,0 +1,1002 @@
+/* ============================================================
+   Home page. Loads after site.css (header, footer, font).
+   Sections, top to bottom: hero, strip, story (the scroll-driven
+   five steps and their stage), extras, call to action.
+   ============================================================ */
+
+:root {
+  --lav: #A99DF5;
+  --ink: #0B0D26;
+  --ink2: #2E2958;
+  --navy: #0B0D26;
+  --card: #1D2150;
+  --mut: #9FA3B8;
+  --acc: #9D8DF0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+/* The five steps snap gently into place on a desktop. */
+@media (min-width: 821px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+}
+body {
+  background: #fff;
+  color: var(--ink);
+  font-family: Manrope, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+/* <picture> only chooses the file; the <img> inside is laid out as if
+   it stood alone. */
+picture {
+  display: contents;
+}
+picture source {
+  display: none;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: var(--lav);
+  overflow: hidden;
+}
+.hero .wrap {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 40px;
+  align-items: center;
+  padding-top: 56px;
+  padding-bottom: 0;
+}
+.hero h1 {
+  font-size: 64px;
+  line-height: 1.02;
+  letter-spacing: -2.4px;
+  font-weight: 800;
+}
+.hero h1 span {
+  display: block;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.hero .lead {
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 20px 0 28px;
+  max-width: 470px;
+}
+.hero-note {
+  font-size: 13px;
+  color: var(--ink2);
+  margin-top: 14px;
+}
+
+/* Store badges: Apple's and Google's own artwork, the same height. The
+   gap is the quarter-height clear space both ask for. */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.badge {
+  display: block;
+  height: 56px;
+  border-radius: 10px;
+}
+.badge img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.badge:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.heroph {
+  position: relative;
+  height: 560px;
+}
+.phone {
+  border-radius: 44px;
+  background: #07080f;
+  padding: 8px;
+  box-shadow: 0 40px 80px rgba(11, 13, 38, 0.45), 0 0 0 1.5px #3c4a66;
+}
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 37px;
+}
+.heroph .phone {
+  position: absolute;
+  width: 290px;
+  left: 50%;
+  top: 30px;
+  transform: translateX(-50%) rotate(3deg);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 999px;
+  box-shadow: 0 14px 28px rgba(11, 13, 38, 0.35);
+  white-space: nowrap;
+}
+.chip img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.heroph .chip {
+  position: absolute;
+  z-index: 3;
+}
+.heroph .ca {
+  left: 0;
+  top: 170px;
+  transform: rotate(-5deg);
+}
+.heroph .cb {
+  right: 10px;
+  top: 360px;
+  transform: rotate(4deg);
+}
+
+/* ---------- Strip ---------- */
+.strip {
+  background: var(--ink);
+  color: #fff;
+}
+.strip .wrap {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  flex-wrap: wrap;
+  padding: 20px 28px;
+  font-size: 15px;
+  color: #cfd1ee;
+}
+.strip b {
+  color: #fff;
+}
+
+/* ---------- Story: five steps beside one stage ---------- */
+.intro2 {
+  padding: 96px 0 0;
+  text-align: center;
+}
+.intro2 h2 {
+  font-size: 46px;
+  letter-spacing: -1.6px;
+  margin-top: 10px;
+}
+.story {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 56px;
+  position: relative;
+}
+.steps {
+  padding-bottom: 12vh;
+}
+/* main.js marks the step nearest the middle of the screen .on and
+   writes its number to the stage's data-s. Without JavaScript every
+   step reads at full strength and the stage stays on the first. */
+.step {
+  scroll-snap-align: center;
+  min-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0.22;
+  transition: opacity 0.5s;
+}
+.step.on,
+.no-js .step {
+  opacity: 1;
+}
+.step h3 {
+  font-size: 46px;
+  line-height: 1.04;
+  letter-spacing: -1.6px;
+  font-weight: 800;
+}
+.step h3 span {
+  display: block;
+  font-weight: 500;
+  color: #5b54a0;
+}
+.step p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: #454a6b;
+  margin-top: 18px;
+  max-width: 430px;
+}
+
+.stagewrap {
+  position: relative;
+}
+.stage {
+  position: sticky;
+  top: calc(34px + (100vh - min(720px, 100vh - 128px)) / 2);
+  height: min(720px, 100vh - 128px);
+  min-height: 560px;
+  background: var(--lav);
+  border-radius: 36px;
+  overflow: hidden;
+  margin: 12vh 0;
+}
+.glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(40% 40% at 50% 45%, rgba(255, 255, 255, 0.35), transparent 70%);
+}
+
+/* The phone, and the screens that cross-fade inside it. */
+.sphone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 250px;
+  height: 542px;
+  margin: -271px 0 0 -125px;
+  border-radius: 44px;
+  background: #07080f;
+  padding: 8px;
+  box-shadow: 0 40px 80px rgba(11, 13, 38, 0.45), 0 0 0 1.5px #3c4a66;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s;
+}
+.scr {
+  position: absolute;
+  inset: 8px;
+  border-radius: 37px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.scr img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.s-lock {
+  background: radial-gradient(120% 70% at 50% 10%, #3a3f86, #141838 60%, #0B0D26);
+  color: #fff;
+  text-align: center;
+  font-family: system-ui;
+}
+.s-lock .d {
+  margin-top: 64px;
+  font-size: 13px;
+  color: #cfd2f0;
+}
+.s-lock .tm {
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: -2px;
+}
+/* The rec card that lifts off the Home screen in step 1. */
+.sphone .pitt {
+  position: absolute;
+  left: 16.5px;
+  top: 111px;
+  width: 198px;
+  height: auto;
+  border-radius: 11px;
+  opacity: 0;
+  transform-origin: center;
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.3s, box-shadow 0.7s;
+  box-shadow: 0 0 0 rgba(11, 13, 38, 0);
+}
+
+/* .o: anything that floats over the stage, placed from its centre. */
+.o {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.45s;
+}
+.k1 {
+  transform: translate(-210px, -200px) rotate(-5deg) scale(0.6);
+}
+.k2 {
+  transform: translate(40px, 160px) rotate(4deg) scale(0.6);
+}
+
+/* Step 2: the note and the heart. */
+.bub2 {
+  width: 300px;
+  display: flex;
+  gap: 10px;
+  background: var(--card);
+  color: #EDEDFB;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 14px 16px;
+  border-radius: 20px 20px 20px 6px;
+  box-shadow: 0 20px 40px rgba(11, 13, 38, 0.4);
+  transform: translate(-260px, 40px) rotate(-2deg);
+}
+.bub2 img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+}
+.heart2 {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #1A1E48;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  box-shadow: 0 0 0 3px var(--acc), 0 14px 28px rgba(0, 0, 0, 0.4);
+  transform: translate(-120px, 150px) scale(0.2);
+}
+.burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  opacity: 0;
+}
+.burst i::before {
+  content: "❤️";
+  font-size: 14px;
+  font-style: normal;
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(var(--d) * -1));
+  }
+}
+
+/* Step 3: Up next. */
+.upl {
+  width: 420px;
+  background: var(--navy);
+  border-radius: 24px;
+  padding: 18px 20px 8px;
+  color: #E6E6E6;
+  box-shadow: 0 26px 50px rgba(11, 13, 38, 0.45);
+  transform: rotate(-2deg);
+}
+.uh {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.uh b {
+  font-size: 16px;
+}
+.uh span {
+  color: var(--acc);
+  font-weight: 600;
+  font-size: 14px;
+}
+.unr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(230, 230, 230, 0.16);
+}
+.unr:first-of-type {
+  border-top: 0;
+}
+.unr img {
+  width: 84px;
+  height: 47px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.unr div {
+  flex: 1;
+  min-width: 0;
+}
+.unr b {
+  display: block;
+  font-size: 15px;
+}
+.unr span {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.unr i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(230, 230, 230, 0.4);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.unr i svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+}
+.see {
+  text-align: center;
+  color: var(--acc);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 0;
+}
+.up2 {
+  transform: translate(-50%, 10%) rotate(-2deg);
+}
+.up2 .upl {
+  width: 380px;
+  transform: none;
+}
+/* The first episode ticks itself 0.9s after the step arrives. */
+.up2 .unr i.on {
+  background: transparent;
+  border-color: rgba(230, 230, 230, 0.4);
+  transition: background 0.3s 0.9s, border-color 0.3s 0.9s, transform 0.4s 0.9s;
+}
+.up2 .unr i.on svg {
+  opacity: 0;
+  transition: opacity 0.2s 1s;
+}
+@keyframes tickpop {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+/* Step 4: notifications on the lock screen. */
+.note {
+  display: flex;
+  gap: 12px;
+  background: var(--navy);
+  color: #e3e4f6;
+  border-radius: 22px;
+  padding: 13px 14px;
+  font: 14px/1.4 system-ui;
+  box-shadow: 0 14px 30px rgba(11, 13, 38, 0.35);
+}
+.note img {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+.note > div {
+  flex: 1;
+}
+.note .r {
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+}
+.note .r span {
+  color: #aeb1d6;
+  font-size: 12px;
+}
+.nts {
+  width: 360px;
+  transform: translate(-50%, -100%);
+}
+.nts .note {
+  opacity: 0;
+  transform: translateY(-30px);
+  transition: opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* Step 5: the swipe deck, then the match. main.js drives both. */
+.deck {
+  width: 230px;
+  height: 340px;
+  transform: translate(-50%, -50%);
+}
+.sw {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: #1D2150;
+  box-shadow: 0 24px 46px rgba(11, 13, 38, 0.45);
+  opacity: 0;
+  will-change: transform;
+}
+.sw img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.sw span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 14px 12px;
+  background: linear-gradient(transparent, rgba(11, 13, 38, 0.92));
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: 0 0 18px 18px;
+}
+.stamp {
+  position: absolute;
+  top: -10px;
+  padding: 4px 16px;
+  border-radius: 12px;
+  font: 800 24px Manrope;
+  color: #fff;
+  opacity: 0;
+  box-shadow: 0 2px 6px rgba(10, 6, 10, 0.35);
+}
+.stamp.no {
+  right: -14px;
+  background: #fff;
+  color: #0B0D26;
+  transform: rotate(24deg);
+}
+.stamp.yes {
+  left: -14px;
+  background: #6FA86E;
+  transform: rotate(-24deg);
+}
+.mm {
+  width: 320px;
+  background: #151838;
+  border-radius: 28px;
+  padding: 26px 22px 20px;
+  text-align: center;
+  box-shadow: 0 30px 60px rgba(11, 13, 38, 0.5);
+  transform: translate(-50%, -50%);
+  transition: none;
+}
+.mpw {
+  position: relative;
+  width: 170px;
+  margin: 0 auto;
+  padding-bottom: 33px;
+}
+.mpo {
+  display: block;
+  width: 170px;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.faces {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+}
+.f {
+  display: block;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 3px solid #151838;
+  object-fit: cover;
+}
+.f-right {
+  margin-left: -15px;
+}
+/* Popcorn kernels, made by main.js. */
+.kern {
+  position: absolute;
+  left: 50%;
+  top: 33px;
+  width: 0;
+  height: 0;
+}
+.kp {
+  position: absolute;
+  margin: -9px;
+}
+.kp b {
+  position: absolute;
+  border-radius: 50%;
+  background: #FFF3D9;
+}
+.kp i {
+  position: absolute;
+  border-radius: 50%;
+  background: #E1A548;
+}
+.mt {
+  color: #fff;
+  font: 800 30px Manrope;
+  margin-top: 14px;
+  letter-spacing: -0.5px;
+}
+.ms {
+  color: #E6E6E6;
+  font: 600 14px system-ui;
+  margin: 6px 0 16px;
+}
+.mb {
+  height: 44px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 14px system-ui;
+  color: #E6E6E6;
+  border: 1px solid #3a3f7a;
+  margin-top: 8px;
+}
+.mb.p {
+  background: var(--acc);
+  color: #0B0D26;
+  border: 0;
+}
+
+.dots {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(11, 13, 38, 0.22);
+  transition: height 0.3s, background 0.3s;
+}
+
+/* ---------- Stage states, one per step (data-s is 0 to 4) ---------- */
+.stage[data-s="0"] .s-home,
+.stage[data-s="1"] .s-rec,
+.stage[data-s="2"] .s-home,
+.stage[data-s="3"] .s-lock,
+.stage[data-s="4"] .s-home {
+  opacity: 1;
+}
+
+.stage[data-s="0"] .sphone {
+  transform: translateX(30px) rotate(3deg);
+}
+.stage[data-s="0"] .sphone .pitt {
+  opacity: 1;
+  transform: translate(-34px, -6px) rotate(-7deg) scale(1.42);
+  box-shadow: 0 26px 50px rgba(11, 13, 38, 0.5);
+  transition-delay: 0.15s;
+}
+.stage[data-s="0"] .k1 {
+  opacity: 1;
+  transform: translate(-230px, -250px) rotate(-5deg);
+  transition-delay: 0.45s;
+}
+.stage[data-s="0"] .k2 {
+  opacity: 1;
+  transform: translate(10px, 170px) rotate(4deg);
+  transition-delay: 0.6s;
+}
+
+.stage[data-s="1"] .sphone {
+  transform: translateX(50px) rotate(-3deg);
+}
+.stage[data-s="1"] .bub2 {
+  opacity: 1;
+  transform: translate(-230px, 10px) rotate(-2deg);
+}
+.stage[data-s="1"] .heart2 {
+  opacity: 1;
+  transform: translate(-60px, 110px) scale(1);
+  transition-delay: 0.35s;
+}
+.stage[data-s="1"] .burst i {
+  animation: burst 0.9s 0.55s ease-out forwards;
+}
+
+.stage[data-s="2"] .sphone {
+  transform: translateX(-90px) rotate(-4deg) scale(0.92);
+  opacity: 0.55;
+}
+.stage[data-s="2"] .up2 {
+  opacity: 1;
+  transform: translate(-40%, -50%) rotate(-2deg);
+}
+.stage[data-s="2"] .up2 .unr i.on {
+  background: var(--acc);
+  border-color: var(--acc);
+  animation: tickpop 0.5s 0.9s;
+}
+.stage[data-s="2"] .up2 .unr i.on svg {
+  opacity: 1;
+}
+
+.stage[data-s="3"] .sphone {
+  transform: scale(1);
+}
+.stage[data-s="3"] .nts {
+  opacity: 1;
+  transform: translate(-50%, -30%);
+}
+.stage[data-s="3"] .nts .note {
+  opacity: 1;
+}
+.stage[data-s="3"] .nts .note:nth-child(1) {
+  transition-delay: 0.2s;
+  transform: rotate(-2deg);
+}
+.stage[data-s="3"] .nts .note:nth-child(2) {
+  transition-delay: 0.55s;
+  transform: rotate(1.5deg);
+}
+.stage[data-s="3"] .nts .note:nth-child(3) {
+  transition-delay: 0.9s;
+  transform: rotate(-1deg);
+}
+
+.stage[data-s="4"] .sphone {
+  opacity: 0;
+  transform: translateY(80px) scale(0.85);
+}
+.stage[data-s="4"] .deck {
+  opacity: 1;
+  transition: none;
+}
+
+.stage[data-s="0"] .dots i:nth-child(1),
+.stage[data-s="1"] .dots i:nth-child(2),
+.stage[data-s="2"] .dots i:nth-child(3),
+.stage[data-s="3"] .dots i:nth-child(4),
+.stage[data-s="4"] .dots i:nth-child(5) {
+  height: 24px;
+  background: var(--ink);
+}
+
+/* ---------- Extras ---------- */
+.extras {
+  padding: 88px 0 96px;
+}
+.extras h2 {
+  font-size: 34px;
+  letter-spacing: -1px;
+  margin-bottom: 28px;
+}
+.exg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.ex {
+  background: #f4f2fe;
+  border-radius: 20px;
+  padding: 22px;
+}
+.ex h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.ex p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #454a6b;
+  margin-top: 6px;
+}
+
+/* ---------- Call to action ---------- */
+.cta {
+  background: var(--lav);
+  border-radius: 36px;
+  margin: 0 0 72px;
+  padding: 64px 48px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 30px;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  scroll-margin-top: 92px;
+}
+.bigwm {
+  width: 220px;
+  color: var(--ink);
+  margin-bottom: 22px;
+}
+.bigwm svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cta h2 {
+  font-size: 44px;
+  line-height: 1.04;
+  letter-spacing: -1.5px;
+}
+.cta h2 span {
+  display: block;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.cta .badges {
+  margin-top: 26px;
+}
+.cta .wall {
+  display: grid;
+  grid-template-columns: repeat(3, 96px);
+  gap: 10px;
+  transform: rotate(-8deg);
+  margin: -40px -10px -60px 0;
+}
+.cta .wall img {
+  width: 96px;
+  height: 143px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 12px 24px rgba(11, 13, 38, 0.35);
+}
+
+/* ---------- Phones and small tablets ---------- */
+/* The stage pins under the header at half the screen's height and the
+   steps scroll beneath it; its contents shrink with zoom. */
+@media (max-width: 820px) {
+  .hero .wrap {
+    grid-template-columns: 1fr;
+    padding-top: 36px;
+    text-align: left;
+  }
+  .hero h1 {
+    font-size: 42px;
+    letter-spacing: -1.4px;
+  }
+  /* Both badges on one line on an iPhone. */
+  .badges {
+    gap: 12px;
+  }
+  .badge {
+    height: 48px;
+  }
+  .heroph {
+    height: 470px;
+    margin: 0 -28px;
+  }
+  .heroph .phone {
+    width: 240px;
+  }
+  .heroph .ca {
+    left: 10px;
+    top: 120px;
+  }
+  .heroph .cb {
+    right: 10px;
+    top: 330px;
+  }
+
+  .intro2 {
+    padding-top: 64px;
+  }
+  .intro2 h2 {
+    font-size: 32px;
+  }
+  .story {
+    grid-template-columns: 1fr;
+    gap: 0;
+    /* Room for the stage to scroll away in. It hangs below its
+       zero-height sticky wrapper, so without this it would leave on top
+       of the section that follows. */
+    padding-bottom: calc(max(52vh, 380px) + 12px);
+  }
+  .stagewrap {
+    order: -1;
+    position: sticky;
+    top: 68px;
+    z-index: 5;
+    height: 0;
+  }
+  .stagewrap::before {
+    content: "";
+    position: absolute;
+    left: -28px;
+    right: -28px;
+    top: -10px;
+    height: calc(52vh + 40px);
+    background: #fff;
+    z-index: -1;
+  }
+  .stage {
+    position: relative;
+    top: 0;
+    height: 52vh;
+    min-height: 380px;
+    margin: 12px 0 0;
+    border-radius: 26px;
+    transform-origin: top;
+  }
+  .steps {
+    padding-top: calc(52vh + 30px);
+  }
+  .step {
+    min-height: 70vh;
+    justify-content: flex-start;
+    padding-top: 20px;
+  }
+  .step h3 {
+    font-size: 30px;
+    letter-spacing: -1px;
+  }
+  .step p {
+    font-size: 16px;
+  }
+  .stage .sphone {
+    transform-origin: center;
+  }
+  .sphone,
+  .bub2,
+  .up2 .upl,
+  .nts {
+    zoom: 0.66;
+  }
+  .o.chip,
+  .heart2 {
+    zoom: 0.8;
+  }
+  .stage[data-s="0"] .k1 {
+    transform: translate(-190px, -240px) rotate(-5deg);
+  }
+
+  .exg {
+    grid-template-columns: 1fr;
+  }
+  .cta {
+    grid-template-columns: 1fr;
+    padding: 40px 28px;
+  }
+  .cta h2 {
+    font-size: 34px;
+  }
+  .cta .wall {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

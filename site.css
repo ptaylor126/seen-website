@@ -1,0 +1,166 @@
+/* ============================================================
+   Site header and footer, shared by every page that has them:
+   the home page, the guide pages and the legal pages.
+
+   Self-contained on purpose. The legal pages carry their own inline
+   styles (with bare `header`, `footer`, `a` and `.wrap` rules) and the
+   guide pages load styles.css, so everything here hangs off
+   .site-header / .site-footer and sets what it needs itself.
+   ============================================================ */
+
+/* Manrope, variable (200 to 800), served from the site. */
+@font-face {
+  font-family: Manrope;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(assets/manrope.woff2) format("woff2");
+}
+
+.site-header,
+.site-footer {
+  font-family: Manrope, system-ui, sans-serif;
+  line-height: normal;
+  text-align: left;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+.site-header *,
+.site-footer * {
+  box-sizing: border-box;
+}
+.site-header a,
+.site-footer a {
+  text-decoration: none;
+}
+.site-header a:focus-visible,
+.site-footer a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* The wordmark. Letterforms take the link's colour; the eyes keep their
+   own fills. main.js moves each .iris. */
+.wm {
+  display: block;
+  width: 104px;
+  color: #0B0D26;
+}
+.wm svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.iris {
+  transition: transform 0.25s ease-out;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #A99DF5;
+}
+.site-header-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1180px;
+  height: 68px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+.site-header .hbtn {
+  background: #0B0D26;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 18px;
+  border-radius: 999px;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  background: #0B0D26;
+  color: #9FA3B8;
+  font-size: 14px;
+}
+.site-footer-in {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px 40px;
+  align-items: start;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 44px 28px 32px;
+}
+.site-footer a {
+  color: #cfd1ee;
+}
+.site-footer a:hover {
+  color: #fff;
+}
+.site-footer .wm {
+  width: 84px;
+  color: #9D8DF0;
+}
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 20px;
+}
+.site-footer-tmdb {
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: 100%;
+  padding-top: 18px;
+  border-top: 1px solid #1D2150;
+  font-size: 12px;
+  color: #6B6F85;
+  text-align: right;
+}
+/* TMDB's notice and logo, as its terms require. */
+.site-footer-tmdb p {
+  margin: 0;
+}
+.site-footer-tmdb .tmdb-notice {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 10px;
+}
+.site-footer-tmdb img {
+  display: block;
+  width: 92px;
+  height: 12px;
+}
+
+@media (max-width: 820px) {
+  .site-footer-in {
+    grid-template-columns: 1fr;
+  }
+  .site-footer nav {
+    justify-content: flex-start;
+  }
+  .site-footer-tmdb {
+    text-align: left;
+  }
+  .site-footer-tmdb .tmdb-notice {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iris {
+    transition: none;
+  }
+}
