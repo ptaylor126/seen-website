@@ -971,6 +971,11 @@ picture source {
   .nts {
     zoom: 0.66;
   }
+  /* The match card is 517px tall; at this size it is about 341px, so it
+     and "Keep swiping" fit inside the 380px stage of a small phone. */
+  .mm {
+    zoom: 0.66;
+  }
   .o.chip,
   .heart2 {
     zoom: 0.8;

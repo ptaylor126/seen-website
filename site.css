@@ -76,7 +76,11 @@
   color: #fff;
   font-weight: 700;
   font-size: 14px;
-  padding: 11px 18px;
+  /* 44px tall, for thumbs. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: 999px;
 }
 
@@ -108,13 +112,26 @@
 .site-footer-brand {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: flex-start;
+}
+/* Every footer link is a 44px-tall target. The text stays 14px; the
+   negative margins take back the extra height at the edges so the
+   footer keeps its shape. */
+.site-footer nav a,
+.site-footer-brand a:not(.wm) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-footer-brand a:not(.wm) {
+  margin-bottom: -12px;
 }
 .site-footer nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px 20px;
+  gap: 0 20px;
+  margin: -12px 0;
 }
 .site-footer-tmdb {
   grid-column: 1 / -1;
@@ -150,6 +167,8 @@
   }
   .site-footer nav {
     justify-content: flex-start;
+    /* Stacked under the email link: keep the two tap areas apart. */
+    margin-top: -8px;
   }
   .site-footer-tmdb {
     text-align: left;
