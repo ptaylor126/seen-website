@@ -1,0 +1,59 @@
+[
+  {
+    "title": "The Hunting Wives",
+    "posted": "2026-12-18",
+    "featured": true,
+    "shows": [
+      { "title": "Big Little Lies", "year": 2017, "line": "Three mothers, a perfect seaside town and one night that goes wrong." },
+      { "title": "Desperate Housewives", "year": 2004, "line": "One perfect street, and every house is hiding something." },
+      { "title": "Bad Sisters", "year": 2022, "line": "Five sisters and the brother-in-law they'd all be better without." },
+      { "title": "Little Fires Everywhere", "year": 2020, "line": "A perfect suburb, two mothers and a secret that won't stay buried." },
+      { "title": "The White Lotus", "year": 2021, "line": "Rich guests, a luxury resort and a week that ends badly." }
+    ]
+  },
+  {
+    "title": "From",
+    "posted": "2026-10-28",
+    "featured": true,
+    "shows": [
+      { "title": "Wayward Pines", "year": 2015, "line": "A small town nobody is allowed to leave." },
+      { "title": "Yellowjackets", "year": 2021, "line": "A team stranded in the woods, and something out there with them." },
+      { "title": "Dark", "year": 2017, "line": "Four families, one small town and a cave nobody should go into." },
+      { "title": "The Leftovers", "year": 2014, "line": "2% of the world vanishes. Nobody knows why." },
+      { "title": "Lost", "year": 2004, "line": "Harold Perrineau's other big mystery. Start here if you haven't." }
+    ]
+  },
+  {
+    "title": "Yellowjackets",
+    "posted": "2026-12-22",
+    "shows": [
+      { "title": "The Wilds", "year": 2020, "line": "Teenage girls stranded on an island. It was not an accident." },
+      { "title": "Sharp Objects", "year": 2018, "line": "A reporter goes home to a town that keeps losing its girls." },
+      { "title": "Station Eleven", "year": 2021, "line": "A travelling theatre troupe, twenty years after the collapse." },
+      { "title": "The Society", "year": 2019, "line": "A town's teenagers come home to find every adult gone." },
+      { "title": "Cruel Summer", "year": 2021, "line": "One girl vanishes and another takes her place. Three summers." }
+    ]
+  },
+  {
+    "title": "The Gilded Age",
+    "posted": "2026-12-18",
+    "shows": [
+      { "title": "Downton Abbey", "year": 2010, "line": "Same creator, Julian Fellowes. An English estate and its staff." },
+      { "title": "The Buccaneers", "year": 2023, "line": "American heiresses are sent to London to marry into titles." },
+      { "title": "Belgravia", "year": 2020, "line": "Also Julian Fellowes. A secret from the eve of Waterloo." },
+      { "title": "The Crown", "year": 2016, "line": "Sixty years of one family, and the duty that comes with it." },
+      { "title": "Mr Selfridge", "year": 2013, "line": "An American showman opens a department store in London." }
+    ]
+  },
+  {
+    "title": "The Diplomat",
+    "posted": "2026-10-27",
+    "shows": [
+      { "title": "Slow Horses", "year": 2022, "line": "Spies who messed up, stuck in the worst office in MI5." },
+      { "title": "Bodyguard", "year": 2018, "line": "A police officer protecting a politician he can't stand." },
+      { "title": "Borgen", "year": 2010, "line": "Denmark's first female prime minister, trying to keep power." },
+      { "title": "The Night Manager", "year": 2016, "line": "A hotel manager goes undercover to bring down an arms dealer." },
+      { "title": "The West Wing", "year": 1999, "line": "The Diplomat's creator, Debora Cahn, wrote for this one first." }
+    ]
+  }
+]

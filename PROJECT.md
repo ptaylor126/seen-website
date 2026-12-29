@@ -110,6 +110,39 @@ git: it embeds every image and would be published).
   hangs below a zero-height sticky wrapper; without the padding it leaves on
   top of the next section and hides its heading.
 
+## The lists pages
+
+`/lists` and one page per list (`/lists/from`), for links from TikTok. Built
+from the approved prototype (`docs/lists-page-prototype.html`, kept out of git).
+
+- **`lists.json` is the only file to edit.** Each list has a title (the show
+  people loved), the date it was posted, `"featured": true` for a big card, and
+  its shows: title, year and the slide's line. Newest first on the page.
+- **`node scripts/build-lists.mjs` writes everything**: `lists.html`,
+  `lists/<list>.html`, posters and preview images in `assets/lists/`, and the
+  lists entries in `sitemap.xml`. Those files are written by the script; don't
+  edit them by hand. It prints each show's TMDB match (same name and year, or
+  nothing is written) and where it streams.
+- **The TMDB key** lives in `.env` (`TMDB_ACCESS_TOKEN=`), which is in
+  `.gitignore`. It is only sent to TMDB.
+- **Where to watch** is subscription services only, for the US and the UK, both
+  written into the page. The UK shows when the device's clock is on UK time
+  (GitHub Pages can't tell us the visitor's country). Run the build again to
+  refresh it: about once a month, and whenever a list is added.
+  Live TV bundles (fuboTV, Philo) are left out unless a show is on nothing
+  else, and PBS is named once.
+- **The words that ask people to get the app** are at the top of the script
+  (`WORDS`). The app can't receive a list yet, so they don't say "save". When
+  it can, change `USE` to `"save"` and build again.
+- **`/lists/`** (with the slash) shows the same page as `/lists`: the script
+  writes it a second time as `lists/index.html`.
+- **Header and footer** are copied from `faq.html` at build time, so a change
+  to the site's header or footer reaches the lists on the next build.
+- **Store links** carry the campaign `tiktok-lists` (`ct=` for the App Store,
+  `utm_campaign=` for Google Play).
+- `node scripts/serve.mjs` shows the site on this Mac and on a phone on the
+  same Wi-Fi, with the clean addresses.
+
 ## Key decisions and why
 
 - **V2 navy brand system** (2026-08-09), replacing the plum-on-cream V1; since
