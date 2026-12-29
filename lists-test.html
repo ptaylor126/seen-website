@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<!-- A temporary test page: what an app's own browser (TikTok's) allows.
+     Not in the sitemap, not linked from anywhere, not indexed. Delete it
+     when the test is done. The token below is made up: no such rec. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Test page · Seen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0D26; color: #fff; padding: 20px 20px 40px; max-width: 520px; margin: 0 auto; }
+    a { color: #A99DF5; }
+    .top { font-size: 16px; color: #C9C6E8; margin-bottom: 24px; }
+    .step { margin-bottom: 28px; }
+    button { display: block; width: 100%; min-height: 64px; padding: 14px 18px; border: 0; border-radius: 16px; background: #A99DF5; color: #0B0D26; font-family: inherit; font-size: 22px; font-weight: 700; line-height: 1.2; text-align: left; }
+    button:active { opacity: .7; }
+    .res { margin-top: 10px; min-height: 34px; font-size: 26px; font-weight: 800; line-height: 1.2; color: #8A88A8; }
+    .res.ok { color: #6EE7A0; }
+    .res.no { color: #FF8A8A; }
+    .res small { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; color: #C9C6E8; }
+    .details { margin-top: 36px; padding-top: 16px; border-top: 1px solid #2E2958; font-size: 12px; line-height: 1.5; color: #8A88A8; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <p class="top">Just a test page. Looking for our lists? <a href="/lists">See the lists</a></p>
+
+  <div class="step">
+    <button type="button" id="b1">1. Open Seen</button>
+    <p class="res" id="r1" role="status">Not tried yet</p>
+  </div>
+  <div class="step">
+    <button type="button" id="b2">2. Copy test link</button>
+    <p class="res" id="r2" role="status">Not tried yet</p>
+  </div>
+  <div class="step">
+    <button type="button" id="b3">3. Get Seen</button>
+    <p class="res" id="r3" role="status">Not tried yet</p>
+  </div>
+
+  <p class="details" id="details"></p>
+
+  <script>
+    (function () {
+      "use strict";
+      // Made up: 16 characters in a rec token's shape, and no such rec.
+      var TOKEN = "TikTokTest000000";
+      var REC_URL = "https://seenrecs.com/r/?t=" + TOKEN;
+      var IOS_URL = "https://apps.apple.com/app/apple-store/id6775920785?pt=128399967&ct=lists-test&mt=8";
+      var PLAY_URL =
+        "https://play.google.com/store/apps/details?id=com.paultaylor.seen&referrer=" +
+        encodeURIComponent("seen_rec=" + TOKEN + "&utm_source=seenrecs&utm_campaign=lists-test");
+
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+      // Results stay on the page after leaving it and coming back.
+      function keep(id, cls, text, note) {
+        try { sessionStorage.setItem("lt-" + id, JSON.stringify([cls, text, note || ""])); } catch (e) {}
+      }
+      function show(id, cls, text, note, remember) {
+        var el = document.getElementById(id);
+        el.className = "res" + (cls ? " " + cls : "");
+        el.textContent = text;
+        if (note) {
+          var small = document.createElement("small");
+          small.textContent = note;
+          el.appendChild(small);
+        }
+        if (remember !== false) keep(id, cls, text, note);
+      }
+      ["r1", "r2", "r3"].forEach(function (id) {
+        try {
+          var saved = JSON.parse(sessionStorage.getItem("lt-" + id) || "null");
+          if (saved) show(id, saved[0], saved[1], saved[2] ? saved[2] + " (from before you left this page)" : "From before you left this page", false);
+        } catch (e) {}
+      });
+
+      // Did the page lose the screen within a moment of the tap? That is
+      // how a page can tell that an app, a store or a dialog came up.
+      function watchLeaving(ms, left, stayed) {
+        var done = false;
+        function gone() {
+          if (done) return;
+          done = true;
+          cleanup();
+          left();
+        }
+        function onVis() { if (document.hidden) gone(); }
+        function cleanup() {
+          document.removeEventListener("visibilitychange", onVis);
+          window.removeEventListener("pagehide", gone);
+          window.removeEventListener("blur", gone);
+        }
+        document.addEventListener("visibilitychange", onVis);
+        window.addEventListener("pagehide", gone);
+        window.addEventListener("blur", gone);
+        setTimeout(function () {
+          if (done) return;
+          done = true;
+          cleanup();
+          stayed();
+        }, ms);
+      }
+
+      function why(err) {
+        return err && (err.name || err.message) ? String(err.name || err.message) : "no reason given";
+      }
+
+      // The older way to copy, for browsers with no clipboard access.
+      function copyTheOldWay(text) {
+        var field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+        document.body.appendChild(field);
+        field.select();
+        field.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(field);
+        return ok;
+      }
+
+      /* 1. Open Seen: the app's own link, and nothing else. */
+      document.getElementById("b1").addEventListener("click", function () {
+        show("r1", "", "Trying…", "", false);
+        watchLeaving(
+          2500,
+          function () { show("r1", "ok", "Left this page", "Seen opened, or the phone asked whether to open it."); },
+          function () { show("r1", "no", "Blocked", "Nothing happened: this browser did not open Seen (or Seen is not installed)."); }
+        );
+        location.href = "seen://";
+      });
+
+      /* 2. Copy test link: says which way of copying worked. */
+      document.getElementById("b2").addEventListener("click", function () {
+        var old = function (reason) {
+          if (copyTheOldWay(REC_URL)) show("r2", "ok", "Copied", "By the older way only. The rec page's way: " + reason + ".");
+          else show("r2", "no", "Blocked", "The rec page's way: " + reason + ". The older way: refused.");
+        };
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          old("not offered by this browser");
+          return;
+        }
+        navigator.clipboard.writeText(REC_URL).then(
+          function () { show("r2", "ok", "Copied", "The rec page's way worked. Paste into Notes to check: " + REC_URL); },
+          function (err) { old("refused (" + why(err) + ")"); }
+        );
+      });
+
+      /* 3. Get Seen: copy exactly as the rec page does, then the store. */
+      document.getElementById("b3").addEventListener("click", function () {
+        if (!isIos && !isAndroid) {
+          show("r3", "no", "Not a phone", "This button needs an iPhone or an Android phone.");
+          return;
+        }
+        function go(copyNote) {
+          var store = isAndroid ? "Google Play" : "the App Store";
+          show("r3", "", "Opening " + store + "…", copyNote);
+          watchLeaving(
+            3500,
+            function () { show("r3", "ok", "Left for " + store, copyNote); },
+            function () { show("r3", "no", "Still here", copyNote + " If " + store + " opened inside this browser as a web page, that counts as still here."); }
+          );
+          location.href = isAndroid ? PLAY_URL : IOS_URL;
+        }
+        if (isAndroid) {
+          go("Android: nothing is copied. The made-up token is in the Play link.");
+          return;
+        }
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          go("Link NOT copied: this browser does not offer copying.");
+          return;
+        }
+        navigator.clipboard.writeText(REC_URL).then(
+          function () {
+            show("r3", "ok", "Copied", "Opening the App Store in a moment…", false);
+            setTimeout(function () { go("Link copied first."); }, 900);
+          },
+          function (err) { go("Link NOT copied: refused (" + why(err) + ")."); }
+        );
+      });
+
+      /* Browser details, for a screenshot. */
+      var inApp = /musical_ly|BytedanceWebview|TikTok|trill/i.test(ua) ? "TikTok" : /Instagram/i.test(ua) ? "Instagram" : /FBAN|FBAV/i.test(ua) ? "Facebook" : "none recognised";
+      var lines = [
+        "Phone: " + (isIos ? "iPhone or iPad" : isAndroid ? "Android" : "not a phone"),
+        "In-app browser: " + inApp,
+        "Copying offered: " + (navigator.clipboard && navigator.clipboard.writeText ? "yes" : "no"),
+        "Secure page: " + (window.isSecureContext ? "yes" : "no"),
+        "Share menu offered: " + (navigator.share ? "yes" : "no"),
+        "Came from: " + (document.referrer || "nothing given"),
+        "Screen: " + window.innerWidth + " x " + window.innerHeight,
+        "Time: " + new Date().toString(),
+        "Browser: " + ua,
+      ];
+      var details = document.getElementById("details");
+      lines.forEach(function (line) {
+        details.appendChild(document.createTextNode(line));
+        details.appendChild(document.createElement("br"));
+      });
+    })();
+  </script>
+</body>
+</html>
