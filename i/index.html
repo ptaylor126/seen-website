@@ -110,6 +110,19 @@
       gap: 14px;
     }
 
+    /* After tapping the App Store button, and for anyone who has the app:
+       as on /r/. */
+    .inv-installed {
+      max-width: 30ch;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .inv-installed a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
     .inv-footer {
       margin-top: 44px;
       font-size: 0.9rem;
@@ -162,6 +175,13 @@
             <img class="btn-google-logo" src="../assets/google-g.png" alt="" width="19" height="19" />
             <span>Get it on Google Play</span>
           </a>
+          <p class="inv-installed" id="inv-copied" role="status" hidden>
+            We&rsquo;ve copied your invite link. Tap Paste when Seen opens.
+          </p>
+          <p class="inv-installed">
+            Already have Seen?
+            <a id="inv-open" href="seen://">Open this invite</a>.
+          </p>
         </div>
       </div>
     </section>
@@ -219,6 +239,36 @@
         show("state-notfound");
         return;
       }
+
+      // Already have Seen: the app's own link (iOS won't open an app from a
+      // page on the app's own link domain). And the Play Store link carries
+      // the invite as its install referrer, which the app reads on first
+      // open, plus the utm campaign tags.
+      document.getElementById("inv-open").href =
+        "seen://i?t=" + encodeURIComponent(token);
+      document.getElementById("cta-android").href =
+        "https://play.google.com/store/apps/details?id=com.paultaylor.seen&referrer=" +
+        encodeURIComponent(
+          "seen_invite=" + token + "&utm_source=seenrecs&utm_campaign=website-invite",
+        );
+
+      // iPhone: tapping the App Store button first copies the invite link,
+      // so the app's welcome screen can offer to paste it (the app reads
+      // the clipboard only when Paste is tapped). No clipboard, or a
+      // refusal: straight on to the App Store as before.
+      var inviteUrl = "https://seenrecs.com/i/?t=" + encodeURIComponent(token);
+      var ctaIos = document.getElementById("cta-ios");
+      ctaIos.addEventListener("click", function (e) {
+        if (isAndroid) return;
+        if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+        e.preventDefault();
+        var href = ctaIos.href;
+        var go = function () { location.href = href; };
+        navigator.clipboard.writeText(inviteUrl).then(function () {
+          document.getElementById("inv-copied").hidden = false;
+          setTimeout(go, 900);
+        }, go);
+      });
 
       // from=page: counted as one page open (a daily total; nothing about
       // you is stored). Link previews never run this script.
